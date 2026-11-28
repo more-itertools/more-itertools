@@ -2750,6 +2750,16 @@ class GroupByTransformTests(TestCase):
 
 
 class NumericRangeTests(TestCase):
+    def test_repeated_float_values(self):
+        for sign in (1, -1):
+            start = sign * float(2**53)
+            r = mi.numeric_range(start, start + sign * 12, sign * 0.25)
+            items = list(r)
+            for value in set(items):
+                with self.subTest(sign=sign, value=value):
+                    self.assertEqual(r.index(value), items.index(value))
+                    self.assertEqual(r.count(value), items.count(value))
+
     def test_basic(self):
         for args, expected in [
             ((4,), [0, 1, 2, 3]),

@@ -2475,7 +2475,27 @@ class numeric_range(Sequence):
             yield start + i * step
 
     def count(self, value):
-        return int(value in self)
+        try:
+            first = self.index(value)
+        except ValueError:
+            return 0
+        last = self._match_boundary(value, first, self._len)
+        return last - first + 1
+
+    def _match_boundary(self, value, match, limit):
+        # Rounding can map adjacent indices to the same value. Only search
+        # for the end of the run if its immediate neighbor also matches.
+        neighbor = match + (1 if limit > match else -1)
+        if neighbor == limit or self[neighbor] != value:
+            return match
+        match = neighbor
+        while abs(limit - match) > 1:
+            mid = (match + limit) // 2
+            if self[mid] == value:
+                match = mid
+            else:
+                limit = mid
+        return match
 
     def index(self, value):
         if self._growing:
@@ -2500,7 +2520,7 @@ class numeric_range(Sequence):
         for candidate in (i, i + 1):
             if 0 <= candidate < self._len:
                 if self._start + candidate * self._step == value:
-                    return candidate
+                    return self._match_boundary(value, candidate, -1)
 
         raise ValueError(f"{value} is not in numeric range")
 
