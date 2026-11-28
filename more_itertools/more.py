@@ -2986,7 +2986,12 @@ class SequenceView(Sequence):
         self._target = target
 
     def __getitem__(self, index):
-        return self._target[index]
+        try:
+            return self._target[index]
+        except TypeError:
+            if isinstance(index, slice) and isinstance(self._target, deque):
+                return list(self._target)[index]
+            raise
 
     def __len__(self):
         return len(self._target)

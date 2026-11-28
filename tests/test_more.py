@@ -3781,6 +3781,17 @@ class DifferenceTest(TestCase):
 class SeekableTest(PeekableMixinTests, TestCase):
     cls = mi.seekable
 
+    def test_bounded_elements_slicing(self):
+        it = mi.seekable(range(5), maxlen=3)
+        history = it.elements()
+        self.assertEqual(history[:], [])
+        mi.consume(it, 4)
+        self.assertEqual(history[1:], [2, 3])
+        self.assertEqual(next(it), 4)
+        self.assertEqual(history[::-2], [4, 2])
+        with self.assertRaises(ValueError):
+            _ = history[::0]
+
     def test_exhaustion_reset(self):
         iterable = [str(n) for n in range(10)]
 
