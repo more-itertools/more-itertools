@@ -4409,14 +4409,14 @@ def nth_combination_with_replacement(iterable, r, index):
     result = []
     i = 0
     while r:
+        # Of the C(n+r-1, r) suffixes, C(n+r-2, r-1) start with pool[i].
+        c = c * r // (n + r - 1)
         r -= 1
-        while n >= 0:
-            num_combs = comb(n + r - 1, r)
-            if index < num_combs:
-                break
+        while index >= c:
+            index -= c
+            c = c * (n - 1) // (n + r - 1)
             n -= 1
             i += 1
-            index -= num_combs
         result.append(pool[i])
 
     return tuple(result)
