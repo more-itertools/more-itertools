@@ -1548,6 +1548,11 @@ class SlicedTests(TestCase):
         with self.assertRaises(ValueError):
             list(mi.sliced(seq, 4, strict=True))
 
+    def test_even_and_strict(self):
+        seq = 'ABCDEF'
+
+        self.assertEqual(list(mi.sliced(seq, 3, strict=True)), ['ABC', 'DEF'])
+
     def test_negative(self):
         """Negative slice sizes should raise instead of silently
         yielding a wrong result."""
@@ -6436,6 +6441,9 @@ class ConstrainedBatchesTests(TestCase):
             [(record_3, record_5), (record_10,), (record_2,)],
         )
 
+    def test_empty(self):
+        self.assertEqual(list(mi.constrained_batches([], 10)), [])
+
     def test_bad_max(self):
         with self.assertRaises(ValueError):
             list(mi.constrained_batches([], 0))
@@ -6993,6 +7001,12 @@ class ExtractTests(TestCase):
         )
         with self.assertRaises(IndexError):
             list(mi.extract('abcdefgh', [0, 2, 40], monotonic=True))
+
+        # Repeated indices re-yield the previous item
+        self.assertEqual(
+            list(mi.extract('abcdefgh', [0, 2, 2, 4], monotonic=True)),
+            ['a', 'c', 'c', 'e'],
+        )
 
         # Error cases
         with self.assertRaises(ValueError):
