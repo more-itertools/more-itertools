@@ -2991,8 +2991,8 @@ class SequenceView(Sequence):
             start, stop, step = index.indices(len(self))
             if step < 0:
                 return list(self._target)[index]
-                return list(islice(self._target, start, stop, step))
-                return self._target[index]
+            return list(islice(self._target, start, stop, step))
+        return self._target[index]
             
     def __len__(self):
         return len(self._target)
