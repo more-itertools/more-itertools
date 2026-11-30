@@ -2986,18 +2986,14 @@ class SequenceView(Sequence):
         self._target = target
 
     def __getitem__(self, index):
-        if isinstance(index, slice):
-            try:
+        if isinstance(index, slice) and isinstance(self._target, deque):
+            # deques don't support slicing; emulate it with islice.
+            start, stop, step = index.indices(len(self))
+            if step < 0:
+                return list(self._target)[index]
+                return list(islice(self._target, start, stop, step))
                 return self._target[index]
-            except TypeError:
-                # Some sequences (e.g. deque) don't support slicing.
-                # Emulate it with islice.
-                start, stop, step = index.indices(len(self))
-                if step < 0:
-                    return list(self._target)[index]
-                                    return list(islice(self._target, start, stop, step))
-        return self._target[index]
-
+            
     def __len__(self):
         return len(self._target)
 
