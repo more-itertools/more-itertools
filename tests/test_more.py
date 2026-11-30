@@ -3863,8 +3863,8 @@ class SeekableTest(PeekableMixinTests, TestCase):
         self.assertEqual(elements[::-1], [3, 2, 1])
         self.assertEqual(elements[5:], [])
 
-                    def test_maxlen_zero(self):
-            iterable = [str(x) for x in range(5)]
+    def test_maxlen_zero(self):
+        iterable = [str(x) for x in range(5)]
         s = mi.seekable(iterable, maxlen=0)
         self.assertEqual(list(s), iterable)
         self.assertEqual(list(s.elements()), [])
