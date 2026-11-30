@@ -3851,7 +3851,7 @@ class SeekableTest(PeekableMixinTests, TestCase):
         self.assertEqual(list(s.elements()), ['16', '17', '18', '19'])
 
     def test_elements_slice_with_maxlen(self):
-                # The bounded cache is a deque, which doesn't support slicing,
+        # The bounded cache is a deque, which doesn't support slicing,
         # but elements() documents slice access.
         s = mi.seekable(range(4), maxlen=3)
         list(s)
@@ -3863,8 +3863,8 @@ class SeekableTest(PeekableMixinTests, TestCase):
         self.assertEqual(elements[::-1], [3, 2, 1])
         self.assertEqual(elements[5:], [])
 
-    def test_maxlen_zero(self):
-    iterable = [str(x) for x in range(5)]
+                    def test_maxlen_zero(self):
+            iterable = [str(x) for x in range(5)]
         s = mi.seekable(iterable, maxlen=0)
         self.assertEqual(list(s), iterable)
         self.assertEqual(list(s.elements()), [])
@@ -3975,7 +3975,7 @@ class SequenceViewTests(TestCase):
             self.assertEqual(view[i], seq[i])
 
     def test_slicing_deque(self):
-                # deques don't support slicing, but the view should.
+        # deques don't support slicing, but the view should.
         view = mi.SequenceView(deque([1, 2, 3]))
         self.assertEqual(view[1:], [2, 3])
         self.assertEqual(view[:2], [1, 2])
