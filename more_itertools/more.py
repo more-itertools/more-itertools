@@ -2984,8 +2984,15 @@ class SequenceView(Sequence):
         if not isinstance(target, Sequence):
             raise TypeError
         self._target = target
+        self._target_type = type(target)
 
     def __getitem__(self, index):
+        if isinstance(index, slice):
+            return self._target_type(
+                islice_extended(
+                    self._target, index.start, index.stop, index.step
+                )
+            )
         return self._target[index]
 
     def __len__(self):
