@@ -554,6 +554,16 @@ class RandomProductTests(TestCase):
     create predictable outcomes across platforms.
     """
 
+    def test_negative_repeat(self):
+        for repeat in (-1, -2):
+            with self.subTest(repeat=repeat):
+                with self.assertRaisesRegex(
+                    ValueError, 'repeat argument cannot be negative'
+                ):
+                    mi.random_product([1, 2], 'abc', repeat=repeat)
+                with self.assertRaises(ValueError):
+                    mi.random_product(repeat=repeat)
+
     def test_simple_lists(self):
         """Ensure that one item is chosen from each list in each pair.
         Also ensure that each item from each list eventually appears in
