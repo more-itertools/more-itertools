@@ -3785,7 +3785,7 @@ def distinct_combinations(iterable, r):
         >>> list(distinct_combinations([0, 0, 1], 2))
         [(0, 0), (0, 1)]
 
-    Equivalent to ``set(combinations(iterable))``, except duplicates are not
+    Equivalent to ``set(combinations(iterable, r))``, except duplicates are not
     generated and thrown away. For larger input sequences this is much more
     efficient.
 
