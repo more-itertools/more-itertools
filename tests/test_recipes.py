@@ -1262,6 +1262,18 @@ class FactorTests(TestCase):
                 actual = list(mi.factor(n))
                 self.assertEqual(actual, expected)
 
+    def test_pollard_retry(self):
+        # For each of these semiprimes, the first pass of Pollard's rho
+        # (b = 1) fails with d == n, so _factor_pollard has to retry with
+        # the next b value before a factor is found.
+        for n, expected in (
+            (50429, [211, 239]),
+            (81841, [223, 367]),
+            (98789, [223, 443]),
+        ):
+            with self.subTest(n=n):
+                self.assertEqual(list(mi.factor(n)), expected)
+
     def test_cross_check(self):
         prod = lambda x: reduce(mul, x, 1)
         self.assertTrue(all(prod(mi.factor(n)) == n for n in range(1, 2000)))
