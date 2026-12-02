@@ -4257,8 +4257,8 @@ def windowed_complete(iterable, n):
     (0, 1, 2) (3, 4, 5) (6,)
     (0, 1, 2, 3) (4, 5, 6) ()
 
-    Note that *n* must be at least 0 and most equal to the length of
-    *iterable*.
+    The window size *n* can range from zero to the length of *iterable*,
+    inclusive.
 
     This function will exhaust the iterable and may require significant
     storage.
