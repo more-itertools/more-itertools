@@ -1257,6 +1257,12 @@ class FactorTests(TestCase):
                 1_647_403_876_764_101_672_307_088,
                 [2, 2, 2, 2, 19, 23, 109471, 13571009, 158594251],
             ),
+            # For each of these semiprimes, the first pass of Pollard's rho
+            # (b = 1) fails with d == n, so _factor_pollard has to retry with
+            # the next b value before a factor is found.
+            (50429, [211, 239]),
+            (81841, [223, 367]),
+            (98789, [223, 443]),
         ):
             with self.subTest(n=n):
                 actual = list(mi.factor(n))
