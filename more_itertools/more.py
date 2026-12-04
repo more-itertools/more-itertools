@@ -1909,9 +1909,13 @@ def stagger(iterable, offsets=(-1, 0, 1), longest=False, fillvalue=None):
         >>> list(stagger(range(8), offsets=(0, 2, 4)))
         [(0, 2, 4), (1, 3, 5), (2, 4, 6), (3, 5, 7)]
 
-    By default, the sequence will end when the final element of a tuple is the
-    last item in the iterable. To continue until the first element of a tuple
-    is the last item in the iterable, set *longest* to ``True``::
+    By default, the sequence will end when the shortest offset stream is
+    exhausted. To continue until the longest offset stream is exhausted, set
+    *longest* to ``True``. Positive offsets skip items from the start of the
+    stream, and negative offsets prepend *fillvalue* to it, so with the
+    default ``(-1, 0, 1)`` offsets the default mode ends with the tuple whose
+    final element is the last item in the iterable, and *longest* mode ends
+    with the tuple whose first element is the last item::
 
         >>> list(stagger([0, 1, 2, 3], longest=True))
         [(None, 0, 1), (0, 1, 2), (1, 2, 3), (2, 3, None), (3, None, None)]
