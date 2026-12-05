@@ -2987,13 +2987,17 @@ class SequenceView(Sequence):
         self._target_type = type(target)
 
     def __getitem__(self, index):
-        if isinstance(index, slice):
-            return self._target_type(
-                islice_extended(
-                    self._target, index.start, index.stop, index.step
+        try:
+            return self._target[index]
+        except TypeError:
+            if isinstance(index, slice):
+                index.indices(len(self._target))
+                return self._target_type(
+                    islice_extended(
+                        self._target, index.start, index.stop, index.step
+                    )
                 )
-            )
-        return self._target[index]
+            raise
 
     def __len__(self):
         return len(self._target)

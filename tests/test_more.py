@@ -3978,6 +3978,33 @@ class SequenceViewTests(TestCase):
             i = slice(*slice_args)
             self.assertEqual(view[i], deque(seq[i]))
 
+    def test_slicing_other_sequences(self):
+        from array import array
+        from collections import namedtuple
+
+        Point = namedtuple('Point', ['a', 'b', 'c', 'd'])
+        for seq in (
+            'abcdef',
+            b'abcdef',
+            bytearray(b'abcdef'),
+            range(10),
+            array('i', [1, 2, 3, 4]),
+            memoryview(b'abcdef'),
+            Point(1, 2, 3, 4),
+            mi.numeric_range(10),
+            mi.SequenceView([1, 2, 3, 4]),
+        ):
+            view = mi.SequenceView(seq)
+            self.assertEqual(view[1:3], seq[1:3])
+            self.assertEqual(view[::-1], seq[::-1])
+
+        with self.assertRaises(TypeError):
+            _ = mi.SequenceView([1, 2, 3])['a':'b']
+        with self.assertRaises(TypeError):
+            _ = mi.SequenceView(deque([1, 2, 3]))['a':'b']
+        with self.assertRaises(TypeError):
+            _ = mi.SequenceView([1, 2, 3])['a']
+
     def test_abc_methods(self):
         # collections.Sequence should provide all of this functionality
         seq = ('a', 'b', 'c', 'd', 'e', 'f', 'f')
