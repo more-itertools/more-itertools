@@ -4775,21 +4775,23 @@ def unique_in_window(iterable, n, key=None):
         raise ValueError('n must be greater than 0')
 
     window = deque(maxlen=n)
-    counts = Counter()
+    counts = {}
     use_key = key is not None
 
     for item in iterable:
         if len(window) == n:
             to_discard = window[0]
-            if counts[to_discard] == 1:
+            discarded_count = counts[to_discard]
+            if discarded_count == 1:
                 del counts[to_discard]
             else:
-                counts[to_discard] -= 1
+                counts[to_discard] = discarded_count - 1
 
         k = key(item) if use_key else item
-        if k not in counts:
+        occurrences = counts.get(k, 0)
+        if occurrences == 0:
             yield item
-        counts[k] += 1
+        counts[k] = occurrences + 1
         window.append(k)
 
 
