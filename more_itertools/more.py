@@ -2965,8 +2965,8 @@ class SequenceView(Sequence):
         >>> view
         SequenceView(['0', '1', '2', '3'])
 
-    Sequence views support indexing, slicing, and length queries. They act
-    like the underlying sequence, except they don't allow assignment:
+    Sequence views support indexing, slicing (even if *target* doesn't), and length
+    queries. They act like the underlying sequence, except they don't allow assignment:
 
         >>> view[1]
         '1'
@@ -2974,6 +2974,13 @@ class SequenceView(Sequence):
         ['1', '2']
         >>> len(view)
         4
+
+    If *target* doesn't support slicing, a ``list`` will be returned with the
+    requested elements.
+
+        >>> from collections import deque
+        >>> SequenceView(deque(['0', '1', '2', '3']))[1:-1]
+        ['1', '2']
 
     Sequence views are useful as an alternative to copying, as they don't
     require (much) extra storage.
@@ -2986,6 +2993,15 @@ class SequenceView(Sequence):
         self._target = target
 
     def __getitem__(self, index):
+        if isinstance(index, slice):
+            try:
+                return self._target[index]
+            except TypeError:
+                return list(
+                    islice_extended(
+                        self._target, index.start, index.stop, index.step
+                    )
+                )
         return self._target[index]
 
     def __len__(self):

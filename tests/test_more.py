@@ -3955,16 +3955,36 @@ class SequenceViewTests(TestCase):
         for i in range(-len(seq), len(seq)):
             self.assertEqual(view[i], seq[i])
 
-    def test_slicing(self):
+    def test_slicing_basic(self):
+        for seq in (
+            ('a', 'b', 'c', 'd', 'e', 'f'),
+            'abcdef',
+            b'abcdef',
+            bytearray(b'abcdef'),
+            range(6),
+            memoryview(b'abcdef'),
+        ):
+            with self.subTest(seq=seq):
+                view = mi.SequenceView(seq)
+                n = len(seq)
+                indexes = list(range(-n - 1, n + 1)) + [None]
+                steps = list(range(-n, n + 1))
+                steps.remove(0)
+                for slice_args in product(indexes, indexes, steps):
+                    s = slice(*slice_args)
+                    self.assertEqual(view[s], seq[s])
+
+    def test_slicing_exceptional(self):
         seq = ('a', 'b', 'c', 'd', 'e', 'f')
-        view = mi.SequenceView(seq)
+        queue = deque(seq)
+        view = mi.SequenceView(queue)
         n = len(seq)
         indexes = list(range(-n - 1, n + 1)) + [None]
         steps = list(range(-n, n + 1))
         steps.remove(0)
         for slice_args in product(indexes, indexes, steps):
             i = slice(*slice_args)
-            self.assertEqual(view[i], seq[i])
+            self.assertEqual(view[i], list(seq[i]))
 
     def test_abc_methods(self):
         # collections.Sequence should provide all of this functionality
