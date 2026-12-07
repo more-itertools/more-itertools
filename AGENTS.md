@@ -40,7 +40,9 @@ in code brevity, improved testability, freedom from side-effects,
 composability, and speed.
 
 This isn't a hard and fast rule.  Plain for-loops are sometimes more
-clear that an equivalent but awkward functional form.
+clear that an equivalent but awkward functional form. Sometimes
+side-effects are the intended purpose.  Sometimes, having state
+is necessary.
 
 
 # Most wanted submissions
@@ -134,7 +136,7 @@ negative repeat counts are handled differently.
 
 When a tool is simple and has obvious applicability, it is okay
 to have brief docstring. The `quantify` tool is simple, but it
-still warrants a couple of example to show how to use it.
+still warrants a couple of examples to show how to use it.
 
 In contrast, we expect that many users are not familiar with
 convolution, so the `convolve` docstring is much more extensive.
@@ -142,7 +144,7 @@ It is includes examples of user kernels, discussions of the
 mathematical properties, discussion about greedy vs lazy processing,
 a list of supported types, and external references to learning
 resources.  In this regard, MS Excel documentation for its builtin
-function is considered to be a gold standard.
+functions is considered to be a gold standard.
 
 We also like functions docstrings to cross-reference one another.
 For example, `distinct_permutations` references `multinomial`
@@ -155,7 +157,7 @@ Most docstrings have example calls. A well written example can
 often communicate better than the surrounding plain English
 explanations.
 
-Only include warnings if true danger exists. Otherwise,es
+Only include warnings if true danger exists. Otherwise,
 word the documentation in an affirmative manner, saying
 what the function does, what its arguments mean, what
 types are supported, and note what kinds of inputs produce
@@ -167,7 +169,7 @@ for negative inputs".
 
 # Style
 
-To keep code simple and readable, we often break out code into priviate
+To keep code simple and readable, we often break out code into private
 supporting functions as needed. For example, `is_prime` calls the
 supporting `_strong_probable_prime` helper function.  Likewise, `sample`
 breaks out three cases into `_sample_weighted`, `_sample_counted`, and
