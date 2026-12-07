@@ -172,6 +172,32 @@ returns positive result for positive inputs and raises `ValueError`
 for negative inputs".
 
 
+# Iterator design principles
+
+Prefer lazy evaluation and avoid materializing inputs unless necessary.
+
+Do not assume that an iterable is reusable, sized, indexable, or finite.
+
+Avoid consuming more input than is needed to produce the requested output.
+
+Consider auxiliary memory requirements as well as execution time.
+
+Prefer composition of existing itertools, builtins, and library
+functions over reimplementing their functionality.
+
+Preserve established exception behavior, evaluation order, and
+consumption semantics unless a change is intentional and justified.
+
+Avoid unnecessary type checks and defensive argument validation.
+
+Consider performance on both CPython and PyPy.
+
+These are design preferences, not absolute requirements. Some algorithms
+inherently require buffering, sorting, multiple passes, or finite
+inputs.
+
+
+
 # Style
 
 To keep code simple and readable, we often break out code into private
@@ -338,6 +364,13 @@ block worthy of reading on its own.
 * Finding nothing worth changing is a successful outcome. Do not lower
   your standards merely to produce a contribution.
 
-* Run `make all-checks` and `tox` before submitting. This will run a
-  linter, check the type stubs, assess code coverage, and run the
-  unittests across all supported versions.
+
+# Workflow
+
+* `make requirements` to install development requirements and the editable package.
+* `make test` to run unit tests.
+* `make check` to run formatting, linting, and stub checks.
+* `make coverage` to check test coverage against the 99% threshold.
+* `make docs` to build documentation with warnings treated as errors.
+* `make all-checks`	to run the full set of development checks.
+* `tox` to run tests on all supported versions of Python.
