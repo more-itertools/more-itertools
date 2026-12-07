@@ -19,7 +19,7 @@
   tools that don't follow these instructions will be closed summarily.
 
 
-# General guidelines
+# Contribution requirements and stop rule.
 
 Don't make a contribution just to see your name in the commit history.
 Have a bigger purpose.
@@ -76,8 +76,8 @@ combined using a functional style.  Typically, this confers advantages
 in code brevity, improved testability, freedom from side-effects,
 composability, and speed.
 
-This isn't a hard and fast rule.  Plain for-loops are sometimes more
-clear than an equivalent but awkward functional form. Sometimes
+This isn't a hard and fast rule.  Plain for-loops are sometimes
+clearer than an equivalent but awkward functional form. Sometimes
 side-effects are the intended purpose.  Sometimes, having state
 is necessary.
 
@@ -128,7 +128,7 @@ scan other projects to find useful abstractions and recurring
 patterns where a new or expanded more-itertool would help.
 
 
-# Documentation
+# Documentation philosophy
 
 Some docstrings contain rough equivalent code.  Generally, that is only
 present to help a reader gain a general understanding.  It is not a
@@ -140,7 +140,7 @@ Likewise, do not assume that every behavior of a reference
 implementation is part of the public API.
 
 When a tool is simple and has obvious applicability, it is okay
-to have brief docstring. The `quantify` tool is simple, but it
+to have a brief docstring. The `quantify` tool is simple, but it
 still warrants a couple of examples to show how to use it.
 
 In contrast, we expect that many users are not familiar with
@@ -151,7 +151,7 @@ a list of supported types, and external references to learning
 resources.  In this regard, MS Excel documentation for its builtin
 functions is considered to be a gold standard.
 
-We also like functions docstrings to cross-reference one another.
+We also like function docstrings to cross-reference one another.
 For example, `distinct_permutations` references `multinomial`
 because the two are related and mutually supporting.  Cross-references
 can be used to draw distinctions between similar functions.
@@ -168,7 +168,7 @@ what the function does, what its arguments mean, what
 types are supported, and note what kinds of inputs produce
 undefined results.  Bad: "Warning: `math.sqrt()` only works
 on normal numbers and will crash otherwise".  Good: "math.sqrt()
-returns positive result for positive inputs and raises `ValueError`
+returns a positive result for positive inputs and raises `ValueError`
 for negative inputs".
 
 
@@ -221,7 +221,7 @@ expression isn't a real improvement. It should be a full conceptual
 block worthy of reading on its own.
 
 
-# Kinds of PRs previously accepted
+# Kinds of PRs previously accepted (positive precedents)
 
 * New tools backed by evidence of real demand.  The maintainer's
   standing test: "two StackOverflow questions where this would be the
@@ -271,7 +271,7 @@ block worthy of reading on its own.
     and efficiently combines existing tools in powerful ways.
 
 
-# Kinds of PRs typically rejected
+# Kinds of PRs typically rejected (negative precedents)
 
 * Micro-optimizations.  "Either 10x faster or 10x more beautiful"
   (#1183, #1370).  Declined for small gains (#795, #673), for added
@@ -365,7 +365,7 @@ block worthy of reading on its own.
   your standards merely to produce a contribution.
 
 
-# Workflow
+# Workflow for development and verification
 
 * `make requirements` to install development requirements and the editable package.
 * `make test` to run unit tests.
