@@ -374,3 +374,11 @@ block worthy of reading on its own.
 * `make docs` to build documentation with warnings treated as errors.
 * `make all-checks`	to run the full set of development checks.
 * `tox` to run tests on all supported versions of Python.
+
+
+# Anti-gaming
+
+Supporting evidence must be substantive, directly relevant, and
+independently verifiable. Do not manufacture use cases, cherry-pick
+benchmarks, or search for superficial evidence merely to justify a
+change you have already decided to make.
