@@ -3557,8 +3557,53 @@ def partitions(iterable):
         yield [sequence[i:j] for i, j in zip((0,) + i, i + (n,))]
 
 
+def _set_partitions_helper(L, k):
+    # Positional partitions of list L into exactly k blocks.
+    n = len(L)
+    if k == 1:
+        yield [L]
+    elif n == k:
+        yield [[s] for s in L]
+    else:
+        e, *M = L
+        for p in _set_partitions_helper(M, k - 1):
+            yield [[e], *p]
+        for p in _set_partitions_helper(M, k):
+            for i in range(len(p)):
+                yield p[:i] + [[e] + p[i]] + p[i + 1 :]
+
+
+def _vector_partitions(remaining, previous=None):
+    # Partitions of the count vector *remaining* into nonzero block vectors,
+    # emitted in non-increasing lexicographic order so each multiset of
+    # blocks appears exactly once.
+    if not any(remaining):
+        yield []
+        return
+    for block in product(*[range(c, -1, -1) for c in remaining]):
+        if not any(block):
+            continue
+        if previous is not None and block > previous:
+            continue
+        reduced = tuple(r - b for r, b in zip(remaining, block))
+        for rest in _vector_partitions(reduced, block):
+            yield [block, *rest]
+
+
+def _multiset_partitions(counts, k):
+    # Distinct partitions of the multiset described by *counts* (a Counter),
+    # generated directly rather than by filtering positional partitions.
+    values = list(counts)
+    for vparts in _vector_partitions(tuple(counts.values())):
+        if k is None or len(vparts) == k:
+            yield [
+                [v for v, c in zip(values, block) for _ in range(c)]
+                for block in vparts
+            ]
+
+
 def set_partitions(
-    iterable, k=None, min_size=None, max_size=None, distinct=False
+    iterable, k=None, *, min_size=None, max_size=None, distinct=False
 ):
     """
     Yield the set partitions of *iterable* into *k* parts. Set partitions are
@@ -3604,8 +3649,8 @@ def set_partitions(
 
     Partitions are generated positionally, so an *iterable* with repeated
     elements yields value-duplicate partitions. Pass *distinct* as ``True`` to
-    yield each partition once by value. Hashable elements are enumerated
-    directly; unhashable elements work too, but by slower filtering:
+    yield each partition once by value. The elements must then be hashable;
+    convert lists to tuples, sets to frozensets, and so on, beforehand:
 
     >>> list(set_partitions([1, 1, 2]))
     [[[1, 1, 2]], [[1], [1, 2]], [[1, 1], [2]], [[1], [1, 2]], [[1], [1], [2]]]
@@ -3628,104 +3673,23 @@ def set_partitions(
     if min_size > max_size:
         return
 
-    def set_partitions_helper(L, k):
-        n = len(L)
-        if k == 1:
-            yield [L]
-        elif n == k:
-            yield [[s] for s in L]
-        else:
-            e, *M = L
-            for p in set_partitions_helper(M, k - 1):
-                yield [[e], *p]
-            for p in set_partitions_helper(M, k):
-                for i in range(len(p)):
-                    yield p[:i] + [[e] + p[i]] + p[i + 1 :]
+    def within(partition):
+        return all(min_size <= len(block) <= max_size for block in partition)
 
-    def _within(z):
-        return all(min_size <= len(bk) <= max_size for bk in z)
+    if distinct:
+        counts = Counter(L)
+        if len(counts) < n:
+            # Repeated values: enumerate the distinct partitions directly.
+            yield from filter(within, _multiset_partitions(counts, k))
+            return
 
     if k is None:
-        raw = chain.from_iterable(
-            set_partitions_helper(L, kk) for kk in range(1, n + 1)
+        partitions = chain.from_iterable(
+            _set_partitions_helper(L, kk) for kk in range(1, n + 1)
         )
     else:
-        raw = set_partitions_helper(L, k)
-    raw = filter(_within, raw)
-
-    if not distinct:
-        yield from raw
-        return
-
-    if n == 0:
-        return
-
-    try:
-        counts = Counter(L)
-    except TypeError:
-        # Unhashable elements: fall back to generate-and-filter deduplication,
-        # comparing partitions as multisets of multisets using only ==.
-        def same_multiset(a, b, eq):
-            rest = list(b)
-            for x in a:
-                for i, y in enumerate(rest):
-                    if eq(x, y):
-                        del rest[i]
-                        break
-                else:
-                    return False
-            return not rest
-
-        def same_value(a, b):
-            return a == b
-
-        def same_block(a, b):
-            return same_multiset(a, b, same_value)
-
-        seen = []
-        for z in raw:
-            if not any(same_multiset(z, s, same_block) for s in seen):
-                seen.append([list(block) for block in z])
-                yield z
-        return
-
-    if all(c == 1 for c in counts.values()):
-        # No duplicate values: every positional partition is already distinct,
-        # so the output matches the default exactly (same order, no extra work).
-        yield from raw
-        return
-
-    # Duplicates present. Generate the distinct partitions of the multiset
-    # directly, instead of generating every positional partition and
-    # discarding duplicates. A partition is a multiset of block count-vectors
-    # summing to the element counts; emitting blocks in non-increasing
-    # lexicographic order yields each distinct partition exactly once.
-    values = list(counts)
-    cnts = tuple(counts[v] for v in values)
-    dims = len(values)
-
-    def vector_partitions(remaining, previous):
-        if not any(remaining):
-            yield []
-            return
-        for block in product(*[range(c, -1, -1) for c in remaining]):
-            if not any(block):
-                continue
-            if previous is not None and block > previous:
-                continue
-            reduced = tuple(remaining[i] - block[i] for i in range(dims))
-            for rest in vector_partitions(reduced, block):
-                yield [block, *rest]
-
-    for vparts in vector_partitions(cnts, None):
-        if k is not None and len(vparts) != k:
-            continue
-        partition = [
-            [values[i] for i in range(dims) for _ in range(block[i])]
-            for block in vparts
-        ]
-        if _within(partition):
-            yield partition
+        partitions = _set_partitions_helper(L, k)
+    yield from filter(within, partitions)
 
 
 class time_limited:

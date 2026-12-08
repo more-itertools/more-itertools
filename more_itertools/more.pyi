@@ -706,6 +706,7 @@ def partitions(iterable: Iterable[_T]) -> Iterator[list[list[_T]]]: ...
 def set_partitions(
     iterable: Iterable[_T],
     k: int | None = ...,
+    *,
     min_size: int | None = ...,
     max_size: int | None = ...,
     distinct: bool = ...,

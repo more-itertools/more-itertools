@@ -4511,18 +4511,17 @@ class SetPartitionsTests(TestCase):
                     self.assertEqual(len(dist), len({canon(p) for p in dist}))
 
     def test_distinct_unhashable(self):
-        # unhashable elements fall back to filtering, with the same result
-        def canon(part):
-            return tuple(
-                sorted(tuple(sorted(map(tuple, block))) for block in part)
-            )
+        # distinct=True requires hashable elements; there is no silent
+        # quadratic fallback
+        with self.assertRaises(TypeError):
+            list(mi.set_partitions([[1], [1], [2]], distinct=True))
+        # converting to hashable values first gives the distinct partitions
+        data = [tuple(x) for x in [[1], [1], [2]]]
+        self.assertEqual(len(list(mi.set_partitions(data, distinct=True))), 4)
 
-        data = [[1], [1], [2]]
-        full = list(mi.set_partitions(data))
-        dist = list(mi.set_partitions(data, distinct=True))
-        self.assertEqual({canon(p) for p in dist}, {canon(p) for p in full})
-        self.assertEqual(len(dist), len({canon(p) for p in dist}))
-        self.assertEqual(len(dist), 4)
+    def test_keyword_only(self):
+        with self.assertRaises(TypeError):
+            mi.set_partitions('abc', 2, 1)
 
     def test_found_all(self):
         """small example, hand-checked"""
