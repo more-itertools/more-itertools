@@ -1466,6 +1466,12 @@ def running_mean(iterable, *, maxlen=None):
     if maxlen <= 0:
         raise ValueError('Window size should be positive')
 
+    if maxlen == 1:
+        # With a window of one the cumulative sum is the value itself, and
+        # computing it by adding then subtracting the previous value can
+        # overflow or cancel out the new value entirely (gh-1396).
+        return map(truediv, iterator, repeat(1))
+
     return _windowed_running_mean(iterator, maxlen)
 
 
