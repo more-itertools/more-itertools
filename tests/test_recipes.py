@@ -1621,6 +1621,19 @@ class RunningMeanTests(TestCase):
             list(mi.running_mean(iter(data))),
         )
 
+    def test_maxlen_one_extreme_floats(self):
+        # Regression test for gh-1396: with maxlen=1 the running mean is the
+        # single windowed value, even when cumulative addition would absorb
+        # or overflow it.
+        self.assertEqual(
+            list(mi.running_mean([1e16, 1.0, 2.0], maxlen=1)),
+            [1e16, 1.0, 2.0],
+        )
+        self.assertEqual(
+            list(mi.running_mean([1e308, 1e308], maxlen=1)),
+            [1e308, 1e308],
+        )
+
 
 class RunningMedianTests(TestCase):
     def test_vs_statistics_median(self):
