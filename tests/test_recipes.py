@@ -1621,6 +1621,12 @@ class RunningMeanTests(TestCase):
             list(mi.running_mean(iter(data))),
         )
 
+    def test_numeric_performance(self):
+        # Issue 1396: Minimize cancelation and overflow
+        self.assertEqual(
+            list(mi.running_mean([1e16, 1.0, 2.0], maxlen=1)), [1e16, 1.0, 2.0]
+        )
+
 
 class RunningMedianTests(TestCase):
     def test_vs_statistics_median(self):
