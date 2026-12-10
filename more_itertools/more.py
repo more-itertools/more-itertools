@@ -4570,8 +4570,8 @@ def combination_with_replacement_index(element, iterable):
     occupations = [0] * n
     try:
         i = 0
-        for e in element:
-            i = pool.index(e, i)
+        for e_ in element:
+            i = pool.index(e_, i)
             occupations[i] += 1
     except ValueError:
         raise ValueError(
