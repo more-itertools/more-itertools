@@ -5494,9 +5494,8 @@ def extract(iterable, indices, *, monotonic=False):
 class serialize:
     """Wrap a non-concurrent iterator with a lock to enforce sequential access.
 
-    Applies a non-reentrant lock around calls to ``__next__``, allowing
-    iterator and generator instances to be shared by multiple consumer
-    threads.
+    Wraps calls to ``__next__`` and, on generators, ``send()``, ``throw()``,
+    and ``close()`` in a single non-reentrant lock.
     """
 
     __slots__ = ('_iterator', '_lock')
