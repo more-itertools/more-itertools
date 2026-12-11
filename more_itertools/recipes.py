@@ -1429,9 +1429,9 @@ def _windowed_running_mean(iterator, n):
     running_sum = 0
     for value in iterator:
         window.append(value)
-        running_sum += value
         if len(window) > n:
             running_sum -= window.popleft()
+        running_sum += value
         yield running_sum / len(window)
 
 

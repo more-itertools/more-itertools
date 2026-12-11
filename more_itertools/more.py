@@ -1910,8 +1910,8 @@ def stagger(iterable, offsets=(-1, 0, 1), longest=False, fillvalue=None):
         [(0, 2, 4), (1, 3, 5), (2, 4, 6), (3, 5, 7)]
 
     By default, the sequence will end when the final element of a tuple is the
-    last item in the iterable. To continue until the first element of a tuple
-    is the last item in the iterable, set *longest* to ``True``::
+    last item in the iterable. To continue until the last element of *iterable*
+    processed by itself, set *longest* to ``True``::
 
         >>> list(stagger([0, 1, 2, 3], longest=True))
         [(None, 0, 1), (0, 1, 2), (1, 2, 3), (2, 3, None), (3, None, None)]
@@ -2965,8 +2965,8 @@ class SequenceView(Sequence):
         >>> view
         SequenceView(['0', '1', '2', '3'])
 
-    Sequence views support indexing, slicing, and length queries. They act
-    like the underlying sequence, except they don't allow assignment:
+    Sequence views support indexing, slicing (even if *target* doesn't), and length
+    queries. They act like the underlying sequence, except they don't allow assignment:
 
         >>> view[1]
         '1'
@@ -2974,6 +2974,13 @@ class SequenceView(Sequence):
         ['1', '2']
         >>> len(view)
         4
+
+    If *target* doesn't support slicing, a ``list`` will be returned with the
+    requested elements.
+
+        >>> from collections import deque
+        >>> SequenceView(deque(['0', '1', '2', '3']))[1:-1]
+        ['1', '2']
 
     Sequence views are useful as an alternative to copying, as they don't
     require (much) extra storage.
@@ -2984,15 +2991,17 @@ class SequenceView(Sequence):
         if not isinstance(target, Sequence):
             raise TypeError
         self._target = target
-        self._target_type = type(target)
 
     def __getitem__(self, index):
         if isinstance(index, slice):
-            return self._target_type(
-                islice_extended(
-                    self._target, index.start, index.stop, index.step
+            try:
+                return self._target[index]
+            except TypeError:
+                return list(
+                    islice_extended(
+                        self._target, index.start, index.stop, index.step
+                    )
                 )
-            )
         return self._target[index]
 
     def __len__(self):
@@ -3501,7 +3510,7 @@ def replace(iterable, pred, substitutes, count=None, window_size=1):
     # Add padding such that the number of windows matches the length of the
     # iterable
     it = chain(iterable, repeat(_marker, window_size - 1))
-    windows = windowed(it, window_size)
+    windows = windowed(it, window_size, fillvalue=_marker)
 
     n = 0
     for w in windows:
@@ -4561,8 +4570,8 @@ def combination_with_replacement_index(element, iterable):
     occupations = [0] * n
     try:
         i = 0
-        for e in element:
-            i = pool.index(e, i)
+        for e_ in element:
+            i = pool.index(e_, i)
             occupations[i] += 1
     except ValueError:
         raise ValueError(
@@ -4775,21 +4784,23 @@ def unique_in_window(iterable, n, key=None):
         raise ValueError('n must be greater than 0')
 
     window = deque(maxlen=n)
-    counts = Counter()
+    counts = {}
     use_key = key is not None
 
     for item in iterable:
         if len(window) == n:
             to_discard = window[0]
-            if counts[to_discard] == 1:
+            discarded_count = counts[to_discard]
+            if discarded_count == 1:
                 del counts[to_discard]
             else:
-                counts[to_discard] -= 1
+                counts[to_discard] = discarded_count - 1
 
         k = key(item) if use_key else item
-        if k not in counts:
+        occurrences = counts.get(k, 0)
+        if occurrences == 0:
             yield item
-        counts[k] += 1
+        counts[k] = occurrences + 1
         window.append(k)
 
 

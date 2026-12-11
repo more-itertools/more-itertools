@@ -3955,18 +3955,26 @@ class SequenceViewTests(TestCase):
         for i in range(-len(seq), len(seq)):
             self.assertEqual(view[i], seq[i])
 
-    def test_slicing(self):
-        seq = ('a', 'b', 'c', 'd', 'e', 'f')
-        view = mi.SequenceView(seq)
-        n = len(seq)
-        indexes = list(range(-n - 1, n + 1)) + [None]
-        steps = list(range(-n, n + 1))
-        steps.remove(0)
-        for slice_args in product(indexes, indexes, steps):
-            i = slice(*slice_args)
-            self.assertEqual(view[i], seq[i])
+    def test_slicing_basic(self):
+        for seq in (
+            ('a', 'b', 'c', 'd', 'e', 'f'),
+            'abcdef',
+            b'abcdef',
+            bytearray(b'abcdef'),
+            range(6),
+            memoryview(b'abcdef'),
+        ):
+            with self.subTest(seq=seq):
+                view = mi.SequenceView(seq)
+                n = len(seq)
+                indexes = list(range(-n - 1, n + 1)) + [None]
+                steps = list(range(-n, n + 1))
+                steps.remove(0)
+                for slice_args in product(indexes, indexes, steps):
+                    s = slice(*slice_args)
+                    self.assertEqual(view[s], seq[s])
 
-    def test_slicing_deque(self):
+    def test_slicing_exceptional(self):
         seq = ('a', 'b', 'c', 'd', 'e', 'f')
         queue = deque(seq)
         view = mi.SequenceView(queue)
@@ -3976,7 +3984,7 @@ class SequenceViewTests(TestCase):
         steps.remove(0)
         for slice_args in product(indexes, indexes, steps):
             i = slice(*slice_args)
-            self.assertEqual(view[i], deque(seq[i]))
+            self.assertEqual(view[i], list(seq[i]))
 
     def test_abc_methods(self):
         # collections.Sequence should provide all of this functionality
@@ -4325,6 +4333,30 @@ class ReplaceTests(TestCase):
         actual = list(mi.replace(iterable, pred, substitutes))
         expected = ['_', '_', 1, '_', '_', 3, '_', '_']
         self.assertEqual(actual, expected)
+
+    def test_empty_iterable_window_size(self):
+        # An empty iterable has no items to yield or replace, regardless of
+        # window size. With window_size > 1 the internal padding used to leak
+        # a spurious None, and pred was called with that None.
+        for window_size in (1, 2, 3):
+            with self.subTest(window_size=window_size):
+                calls = []
+
+                def pred(*args):
+                    calls.append(args)
+                    return False
+
+                actual = list(
+                    mi.replace([], pred, [9], window_size=window_size)
+                )
+                self.assertEqual(actual, [])
+                self.assertEqual(calls, [])
+
+    def test_empty_iterable_window_size_match(self):
+        # A predicate that matches everything must still yield nothing for an
+        # empty iterable (no window ever actually exists).
+        actual = list(mi.replace([], lambda *args: True, [9], window_size=2))
+        self.assertEqual(actual, [])
 
 
 class PartitionsTest(TestCase):
