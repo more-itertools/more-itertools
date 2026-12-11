@@ -3603,7 +3603,7 @@ def _multiset_partitions(counts, k):
 
 
 def set_partitions(
-    iterable, k=None, *, min_size=None, max_size=None, distinct=False
+    iterable, k=None, min_size=None, max_size=None, *, distinct=False
 ):
     """
     Yield the set partitions of *iterable* into *k* parts. Set partitions are

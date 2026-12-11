@@ -4520,8 +4520,14 @@ class SetPartitionsTests(TestCase):
         self.assertEqual(len(list(mi.set_partitions(data, distinct=True))), 4)
 
     def test_keyword_only(self):
+        # min_size and max_size stay positional, as released
+        self.assertEqual(
+            list(mi.set_partitions('abc', 2, 1, 1)),
+            list(mi.set_partitions('abc', 2, min_size=1, max_size=1)),
+        )
+        # distinct is new and keyword-only
         with self.assertRaises(TypeError):
-            mi.set_partitions('abc', 2, 1)
+            mi.set_partitions('abc', 2, 1, 2, True)
 
     def test_found_all(self):
         """small example, hand-checked"""
