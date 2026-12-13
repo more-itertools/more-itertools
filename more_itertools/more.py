@@ -2599,7 +2599,7 @@ def locate(iterable, pred=bool, window_size=None):
         106
 
     """
-    if window_size is None:
+    if window_size in (None, 1):
         return compress(count(), map(pred, iterable))
 
     if window_size < 1:
