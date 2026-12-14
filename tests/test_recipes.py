@@ -351,6 +351,12 @@ class GrouperTests(TestCase):
         with self.assertRaises(ValueError):
             list(mi.grouper('ABCD', 3, incomplete='bogus'))
 
+    def test_nonpositive_n(self):
+        for n in [0, -1]:
+            with self.subTest(n=n):
+                with self.assertRaises(ValueError):
+                    list(mi.grouper('ABCD', n))
+
 
 class RoundrobinTests(TestCase):
     """Tests for ``roundrobin()``"""
