@@ -1563,6 +1563,12 @@ def running_max(iterable, *, maxlen=None):
 
 @dataclass(frozen=True, slots=True)
 class Stats:
+    """Summary statistics for a dataset, as yielded by
+    :func:`running_statistics`.
+
+    The fields are the dataset *size*, its *minimum*, *median* and
+    *maximum* values, and its arithmetic *mean*.
+    """
     size: int
     minimum: float
     median: float
