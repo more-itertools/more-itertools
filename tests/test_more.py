@@ -4480,6 +4480,79 @@ class SetPartitionsTests(TestCase):
         for p in mi.set_partitions(a):
             self.assertFalse(self._normalize_partition(p).has_duplicates())
 
+    def test_distinct(self):
+        # distinct=False (default) is unchanged for distinct elements
+        for n in range(5):
+            xs = list(range(n))
+            self.assertEqual(
+                list(mi.set_partitions(xs)),
+                list(mi.set_partitions(xs, distinct=True)),
+            )
+        # for a multiset, distinct=True yields each partition once by value
+        self.assertEqual(
+            list(mi.set_partitions([1, 1, 2], distinct=True)),
+            [[[1, 1, 2]], [[1, 1], [2]], [[1, 2], [1]], [[1], [1], [2]]],
+        )
+
+        # distinct output equals the value-dedupe of the full output (complete,
+        # no duplicates)
+        def canon(part):
+            return frozenset(
+                Counter(frozenset(Counter(p).items()) for p in part).items()
+            )
+
+        for data in ([1, 1, 2], [0, 0, 0, 1], [1, 1, 2, 2]):
+            full = list(mi.set_partitions(data))
+            dist = list(mi.set_partitions(data, distinct=True))
+            self.assertEqual(
+                {canon(p) for p in dist}, {canon(p) for p in full}
+            )
+            self.assertEqual(len(dist), len({canon(p) for p in dist}))
+
+    def test_distinct_with_k_and_sizes(self):
+        # k, min_size and max_size filter distinct output the same way they
+        # filter the full output
+        def canon(part):
+            return frozenset(
+                Counter(frozenset(Counter(p).items()) for p in part).items()
+            )
+
+        for data in ([1, 1, 2], [0, 0, 0, 1], [1, 1, 2, 2]):
+            for kwargs in (
+                *({'k': k} for k in range(1, len(data) + 1)),
+                {'min_size': 2},
+                {'max_size': 1},
+                {'k': 2, 'min_size': 1, 'max_size': 2},
+            ):
+                with self.subTest(data=data, kwargs=kwargs):
+                    full = list(mi.set_partitions(data, **kwargs))
+                    dist = list(
+                        mi.set_partitions(data, distinct=True, **kwargs)
+                    )
+                    self.assertEqual(
+                        {canon(p) for p in dist}, {canon(p) for p in full}
+                    )
+                    self.assertEqual(len(dist), len({canon(p) for p in dist}))
+
+    def test_distinct_unhashable(self):
+        # distinct=True requires hashable elements; there is no silent
+        # quadratic fallback
+        with self.assertRaises(TypeError):
+            list(mi.set_partitions([[1], [1], [2]], distinct=True))
+        # converting to hashable values first gives the distinct partitions
+        data = [tuple(x) for x in [[1], [1], [2]]]
+        self.assertEqual(len(list(mi.set_partitions(data, distinct=True))), 4)
+
+    def test_keyword_only(self):
+        # min_size and max_size stay positional, as released
+        self.assertEqual(
+            list(mi.set_partitions('abc', 2, 1, 1)),
+            list(mi.set_partitions('abc', 2, min_size=1, max_size=1)),
+        )
+        # distinct is new and keyword-only
+        with self.assertRaises(TypeError):
+            mi.set_partitions('abc', 2, 1, 2, True)
+
     def test_found_all(self):
         """small example, hand-checked"""
         expected = [

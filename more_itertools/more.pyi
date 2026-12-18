@@ -708,6 +708,8 @@ def set_partitions(
     k: int | None = ...,
     min_size: int | None = ...,
     max_size: int | None = ...,
+    *,
+    distinct: bool = ...,
 ) -> Iterator[list[list[_T]]]: ...
 
 class time_limited(Generic[_T_co], Iterator[_T_co]):
