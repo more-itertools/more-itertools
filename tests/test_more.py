@@ -4241,8 +4241,9 @@ class RlocateTests(TestCase):
         iterable = range(9**9)  # Is efficiently reversible
         target = 9**9 - 2
         pred = lambda x: x == target  # Find-able from the right
-        actual = next(mi.rlocate(iterable, pred))
-        self.assertEqual(actual, target)
+        for window_size in (None, 1):
+            actual = next(mi.rlocate(iterable, pred, window_size=window_size))
+            self.assertEqual(actual, target)
 
     def test_window_size(self):
         iterable = ['0', 1, 1, '0', 1, '0', '0']
