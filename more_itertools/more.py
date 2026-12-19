@@ -3459,7 +3459,7 @@ def rlocate(iterable, pred=bool, window_size=None):
     See :func:`locate` to for other example applications.
 
     """
-    if window_size is None:
+    if window_size in (None, 1):
         try:
             len_iter = len(iterable)
             return (len_iter - i - 1 for i in locate(reversed(iterable), pred))
