@@ -3507,6 +3507,27 @@ def replace(iterable, pred, substitutes, count=None, window_size=1):
     # Save the substitutes iterable, since it's used more than once
     substitutes = tuple(substitutes)
 
+    if window_size == 1:
+        if count is None:
+            for item in iterable:
+                if pred(item):
+                    yield from substitutes
+                else:
+                    yield item
+        else:
+            it = iter(iterable)
+            n = 0
+            for item in it:
+                if n < count and pred(item):
+                    n += 1
+                    yield from substitutes
+                    if n >= count:
+                        yield from it
+                        return
+                else:
+                    yield item
+        return
+
     # Add padding such that the number of windows matches the length of the
     # iterable
     it = chain(iterable, repeat(_marker, window_size - 1))
@@ -3516,7 +3537,11 @@ def replace(iterable, pred, substitutes, count=None, window_size=1):
     for w in windows:
         # Strip any _marker padding so pred never sees internal sentinels.
         # Near the end of the iterable, pred will receive fewer arguments.
-        args = tuple(x for x in w if x is not _marker)
+        args = (
+            tuple(x for x in w if x is not _marker)
+            if w[-1] is _marker
+            else w
+        )
 
         # If the current window matches our predicate (and we haven't hit
         # our maximum number of replacements), splice in the substitutes

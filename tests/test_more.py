@@ -4359,6 +4359,23 @@ class ReplaceTests(TestCase):
         self.assertEqual(actual, [])
 
 
+    def test_count_zero(self):
+        iterable = range(5)
+        actual = list(mi.replace(iterable, lambda x: True, [9], count=0))
+        self.assertEqual(actual, [0, 1, 2, 3, 4])
+
+    def test_window_size_1_empty(self):
+        self.assertEqual(list(mi.replace([], lambda x: True, [1])), [])
+        self.assertEqual(
+            list(mi.replace([], lambda x: True, [1], count=1)), []
+        )
+
+    def test_window_size_1_iterator_count(self):
+        actual = list(
+            mi.replace(iter([1, 2, 1, 2, 1]), lambda x: x == 1, [9, 8], count=2)
+        )
+        self.assertEqual(actual, [9, 8, 2, 9, 8, 2, 1])
+
 class PartitionsTest(TestCase):
     def test_types(self):
         for iterable in ['abcd', ['a', 'b', 'c', 'd'], ('a', 'b', 'c', 'd')]:
