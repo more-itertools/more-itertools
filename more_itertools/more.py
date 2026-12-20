@@ -3182,7 +3182,11 @@ class seekable:
                 try:
                     next(self)
                 except StopIteration:
-                    self._index = index
+                    self._index = (
+                        len(self._cache)
+                        if isinstance(self._cache, deque)
+                        else index
+                    )
                     break
 
     def relative_seek(self, count):
