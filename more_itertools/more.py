@@ -3178,7 +3178,16 @@ class seekable:
         self._index = index
         remainder = index - len(self._cache)
         if remainder > 0:
-            consume(self, remainder)
+            for _ in range(remainder):
+                try:
+                    next(self)
+                except StopIteration:
+                    self._index = (
+                        len(self._cache)
+                        if isinstance(self._cache, deque)
+                        else index
+                    )
+                    break
 
     def relative_seek(self, count):
         if self._index is None:
