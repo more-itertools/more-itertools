@@ -4905,6 +4905,14 @@ class SampleTests(TestCase):
         with self.assertRaises(ValueError):
             mi.sample(data, 6, strict=True)
 
+    def test_empty_weighted(self):
+        # Empty populations return [] when strict is False, regardless of
+        # whether weights or counts are used.
+        self.assertEqual(mi.sample([], 1, weights=[]), [])
+        self.assertEqual(mi.sample([], 1, counts=[]), [])
+        with self.assertRaises(ValueError):
+            mi.sample([], 1, weights=[], strict=True)
+
     def test_counts(self):
         # Test with counts
         seed(0)
