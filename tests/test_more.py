@@ -4684,6 +4684,18 @@ class IchunkedTests(TestCase):
             [list(c) for c in mi.ichunked(iterable, -1)]
         self.assertIn('n must be at least 0', str(cm.exception))
 
+    def test_none(self):
+        self.assertEqual([list(c) for c in mi.ichunked([], None)], [])
+        self.assertEqual(
+            [list(c) for c in mi.ichunked([1, 2, 3], None)], [[1, 2, 3]]
+        )
+
+        # Should remain lazy and yield a single chunk
+        it = mi.ichunked(count(), None)
+        chunk = next(it)
+        self.assertEqual(list(islice(chunk, 3)), [0, 1, 2])
+        self.assertRaises(StopIteration, next, it)
+
     def test_out_of_order(self):
         iterable = map(str, count())
         it = mi.ichunked(iterable, 4)

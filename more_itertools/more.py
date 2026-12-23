@@ -3759,6 +3759,9 @@ def ichunked(iterable, n):
 
     iterator = iter(iterable)
     for first in iterator:
+        if n is None:
+            yield chain([first], iterator)
+            return
         rest = islice(iterator, n - 1)
         cache, cacher = tee(rest)
         yield chain([first], rest, cache)
