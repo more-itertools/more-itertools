@@ -3829,6 +3829,18 @@ class SeekableTest(PeekableMixinTests, TestCase):
         s.seek(0)  # Back to 0
         self.assertEqual(list(s), iterable)  # No difference in result
 
+    def test_relative_seek_past_end(self):
+        s = mi.seekable([str(n) for n in range(20)])
+        self.assertEqual(list(s), [str(n) for n in range(20)])
+
+        s.seek(24)
+        s.relative_seek(-1)
+        self.assertEqual(list(s), [])
+
+        s.seek(24)
+        s.relative_seek(-5)
+        self.assertEqual(next(s), '19')
+
     def test_elements(self):
         iterable = map(str, count())
 
