@@ -3853,12 +3853,14 @@ class SeekableTest(PeekableMixinTests, TestCase):
         s.relative_seek(0)
         self.assertEqual(next(s), 10)
 
-    def test_relative_seek_past_end_bounded_not_full(self):
+    def test_relative_seek_past_end_bounded_no_eviction(self):
         # Nothing was evicted, so this matches an unbounded seekable
-        s = mi.seekable(range(20), maxlen=100)
-        s.seek(25)
-        s.relative_seek(-7)
-        self.assertEqual(next(s), 18)
+        for maxlen in (20, 21, 100):
+            with self.subTest(maxlen=maxlen):
+                s = mi.seekable(range(20), maxlen=maxlen)
+                s.seek(25)
+                s.relative_seek(-7)
+                self.assertEqual(next(s), 18)
 
     def test_elements(self):
         iterable = map(str, count())

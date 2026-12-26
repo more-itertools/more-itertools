@@ -3131,6 +3131,7 @@ class seekable:
             self._cache = []
         else:
             self._cache = deque([], maxlen)
+        self._consumed = 0
         self._index = None
 
     def __iter__(self):
@@ -3147,6 +3148,7 @@ class seekable:
                 return item
 
         item = next(self._source)
+        self._consumed += 1
         self._cache.append(item)
         return item
 
@@ -3182,12 +3184,9 @@ class seekable:
             # Keep the requested position when the source is exhausted before
             # reaching it. This lets relative_seek() remain relative to the
             # position requested by the caller.
-            # Once a bounded cache is full, items may have been evicted, so
-            # positions are relative to the cache and can't exceed its size.
-            if (
-                isinstance(self._cache, deque)
-                and len(self._cache) == self._cache.maxlen
-            ):
+            # Once a bounded cache has evicted items, positions are relative to
+            # the cache and can't exceed its size.
+            if self._consumed > len(self._cache):
                 index = min(index, len(self._cache))
             self._index = index
 
