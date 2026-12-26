@@ -3182,6 +3182,13 @@ class seekable:
             # Keep the requested position when the source is exhausted before
             # reaching it. This lets relative_seek() remain relative to the
             # position requested by the caller.
+            # Once a bounded cache is full, items may have been evicted, so
+            # positions are relative to the cache and can't exceed its size.
+            if (
+                isinstance(self._cache, deque)
+                and len(self._cache) == self._cache.maxlen
+            ):
+                index = min(index, len(self._cache))
             self._index = index
 
     def relative_seek(self, count):
