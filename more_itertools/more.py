@@ -3137,16 +3137,25 @@ class seekable:
         return self
 
     def __next__(self):
-        if self._index is not None:
+        index = self._index
+        if index is not None:
             try:
-                item = self._cache[self._index]
+                item = self._cache[index]
             except IndexError:
                 self._index = None
             else:
                 self._index += 1
                 return item
 
-        item = next(self._source)
+        try:
+            item = next(self._source)
+        except StopIteration:
+            # Keep a position requested by seek() past the end of the
+            # source, so relative_seek() stays relative to it even
+            # after a failed next()/peek() at that position.
+            if index is not None and index > len(self._cache):
+                self._index = index
+            raise
         self._cache.append(item)
         return item
 
