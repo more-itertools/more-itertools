@@ -1522,6 +1522,8 @@ def side_effect(func, iterable, chunk_size=None, before=None, after=None):
         True
 
     """
+    if chunk_size is not None and chunk_size < 1:
+        raise ValueError('chunk_size must be at least 1')
     try:
         if before is not None:
             before()

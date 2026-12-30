@@ -1477,6 +1477,11 @@ class SideEffectTests(TestCase):
         self.assertEqual(result, list(range(10)))
         self.assertEqual(counter[0], 5)
 
+    def test_chunk_size_must_be_positive(self):
+        for chunk_size in (0, -1):
+            with self.assertRaises(ValueError):
+                list(mi.side_effect(lambda chunk: None, range(10), chunk_size))
+
     def test_before_after(self):
         f = StringIO()
         collector = []
