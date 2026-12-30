@@ -3856,7 +3856,20 @@ class SeekableTest(PeekableMixinTests, TestCase):
         s.relative_seek(-5)
         self.assertEqual(list(s), [])
 
-    def test_elements(self):
+        def test_relative_seek_past_end_fresh_and_consumed(self):
+            # The requested past-end position must survive a failed next()
+            # whether or not the source was already exhausted before seek().
+            for pre_consumed in (False, True):
+                s = mi.seekable('abc')
+                if pre_consumed:
+                    self.assertEqual(list(s), ['a', 'b', 'c'])
+                s.seek(5)
+                with self.assertRaises(StopIteration):
+                    next(s)
+                s.relative_seek(-3)
+                self.assertEqual(next(s), 'c')
+
+        def test_elements(self):
         iterable = map(str, count())
 
         s = mi.seekable(iterable)
