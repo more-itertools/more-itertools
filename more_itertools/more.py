@@ -3179,6 +3179,12 @@ class seekable:
         remainder = index - len(self._cache)
         if remainder > 0:
             consume(self, remainder)
+            # Keep the requested position when the source is exhausted before
+            # reaching it, so relative_seek() stays relative to the requested
+            # index. With maxlen set, positions are relative to the cache.
+            if isinstance(self._cache, deque):
+                index = min(index, len(self._cache))
+            self._index = index
 
     def relative_seek(self, count):
         if self._index is None:

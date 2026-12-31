@@ -3915,6 +3915,30 @@ class SeekableTest(PeekableMixinTests, TestCase):
         s.relative_seek(10)  # Lower bound
         self.assertEqual(list(s.elements()), [str(x) for x in range(5)])
 
+    def test_relative_seek_past_end(self):
+        s = mi.seekable([str(n) for n in range(20)])
+        self.assertEqual(list(s), [str(n) for n in range(20)])
+
+        s.seek(24)
+        s.relative_seek(-1)
+        self.assertEqual(list(s), [])
+
+        s.seek(24)
+        s.relative_seek(-5)
+        self.assertEqual(next(s), '19')
+
+    def test_relative_seek_maxlen(self):
+        s = mi.seekable(range(20), maxlen=5)
+        list(s)
+        s.seek(20)
+        s.relative_seek(-2)
+        self.assertEqual(next(s), 18)
+
+        s = mi.seekable(count(), maxlen=2)
+        s.seek(10)
+        s.relative_seek(0)
+        self.assertEqual(next(s), 10)
+
     def test_getitem(self):
         s = mi.seekable(str(n) for n in range(10))
         with self.assertRaises(IndexError):
